@@ -19,6 +19,12 @@
       --soul: #9932cc;
       --hp-green: #2ecc71;
       --xp-blue: #3498db;
+      --move-blue: #3b82f6;
+      --remove-red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
@@ -31,6 +37,7 @@
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     .container {
@@ -41,7 +48,7 @@
       border-radius: 12px;
       padding: 15px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-      box-sizing: border-box;
+      min-width: 0;
     }
 
     /* プレイヤー＆リソースバー */
@@ -65,7 +72,7 @@
 
     .resource-bar {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
       background: rgba(0,0,0,0.3);
       padding: 8px;
@@ -74,6 +81,11 @@
       font-size: 0.8rem;
       border: 1px solid var(--border);
       text-align: center;
+    }
+    .resource-bar > div {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .res-gold { color: var(--gold); }
     .res-wood { color: var(--wood); }
@@ -88,6 +100,7 @@
       border-bottom: 2px solid var(--border);
       padding-bottom: 5px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .tab-btn {
       background: transparent;
@@ -100,13 +113,14 @@
       white-space: nowrap;
       transition: 0.2s;
       font-size: 0.85rem;
+      flex-shrink: 0;
     }
     .tab-btn.active {
       background: var(--accent);
       color: white;
     }
 
-    .tab-content { display: none; }
+    .tab-content { display: none; min-width: 0; }
     .tab-content.active { display: block; }
 
     /* ボタン・カード */
@@ -119,6 +133,7 @@
       cursor: pointer;
       font-weight: bold;
       font-size: 0.85rem;
+      max-width: 100%;
     }
     button:hover { background: var(--accent-hover); }
     button:disabled { background: #444; color: #888; cursor: not-allowed; }
@@ -131,27 +146,147 @@
       margin-bottom: 10px;
     }
 
+    .move-banner {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid var(--move-blue);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+    }
+
     /* 街グリッド */
     .town-grid {
       display: grid;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 15px;
+      width: 100%;
+      min-width: 0;
     }
     .building-slot {
       background: rgba(0,0,0,0.2);
       border: 2px dashed var(--border);
       border-radius: 8px;
-      padding: 8px;
+      padding: 6px;
       text-align: center;
-      min-height: 90px;
+      min-height: 92px;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .building-slot.built {
       border: 2px solid var(--accent);
       background: rgba(255, 107, 107, 0.05);
+    }
+    .building-slot.moving-source {
+      border: 2px solid var(--move-blue);
+      background: rgba(59, 130, 246, 0.22);
+    }
+    .building-slot.move-target {
+      border: 2px dashed var(--move-blue);
+      background: rgba(59, 130, 246, 0.08);
+      cursor: pointer;
+    }
+    .slot-title {
+      font-size: 0.8rem;
+      line-height: 1.25;
+      width: 100%;
+    }
+    .slot-effect {
+      font-size: 0.68rem;
+      color: var(--text-sub);
+      line-height: 1.25;
+      width: 100%;
+      margin: 2px 0;
+    }
+    .slot-upgrade-btn {
+      margin-top: 3px;
+      padding: 4px 6px;
+      font-size: 0.68rem;
+      line-height: 1.2;
+      width: 100%;
+    }
+    .slot-actions {
+      display: flex;
+      gap: 3px;
+      width: 100%;
+      margin-top: 3px;
+    }
+    .slot-mini-btn {
+      flex: 1;
+      padding: 3px 4px;
+      font-size: 0.64rem;
+      line-height: 1.15;
+    }
+    .btn-move { background: var(--move-blue); }
+    .btn-move:hover { background: #2563eb; }
+    .btn-remove { background: var(--remove-red); }
+    .btn-remove:hover { background: #dc2626; }
+
+    /* パーティ編成カード */
+    .party-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .party-slot-card {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 86px;
+      font-size: 0.78rem;
+    }
+    .party-slot-card.filled {
+      border-color: var(--gold);
+      background: rgba(255, 215, 0, 0.06);
+    }
+    .char-actions {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .char-btn {
+      padding: 4px 7px;
+      font-size: 0.72rem;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 6px; }
+      .container { padding: 10px; }
+      .town-grid { gap: 4px; }
+      .building-slot {
+        padding: 4px;
+        min-height: 82px;
+        border-width: 1.5px;
+      }
+      .slot-title { font-size: 0.72rem; }
+      .slot-effect { font-size: 0.6rem; }
+      .slot-upgrade-btn {
+        padding: 3px 4px;
+        font-size: 0.6rem;
+      }
+      .slot-mini-btn {
+        padding: 2px 3px;
+        font-size: 0.58rem;
+      }
+      .party-grid { gap: 4px; }
+      .party-slot-card { font-size: 0.7rem; padding: 6px 4px; }
     }
 
     /* 戦闘画面 */
@@ -172,6 +307,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       padding: 8px 10px;
       background: rgba(0,0,0,0.2);
       border-radius: 6px;
@@ -188,6 +324,7 @@
       justify-content: center;
       align-items: center;
       z-index: 1000;
+      padding: 12px;
     }
     .modal-content {
       background: var(--panel);
@@ -195,7 +332,9 @@
       padding: 20px;
       border-radius: 12px;
       max-width: 400px;
-      width: 90%;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
     }
 
     .system-footer {
@@ -217,7 +356,7 @@
       <span>ステータスPt: <span id="hero-stat-pt" style="color:var(--gold);">0</span></span>
     </div>
     <div style="margin-top:4px;">
-      HP: <span id="hero-hp">50</span> / <span id="hero-max-hp">50</span>
+      HP: <span id="hero-hp">60</span> / <span id="hero-max-hp">60</span>
       <div class="bar-bg"><div id="hero-hp-fill" class="hp-fill"></div></div>
     </div>
     <div style="margin-top:4px;">
@@ -236,14 +375,14 @@
 
   <!-- タブボタン -->
   <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('hero')">👤 ステータス</button>
-    <button class="tab-btn" onclick="switchTab('town')">🏢 街</button>
-    <button class="tab-btn" onclick="switchTab('battle')">⚔️ 戦闘</button>
-    <button class="tab-btn" onclick="switchTab('research')">🔬 研究</button>
-    <button class="tab-btn" onclick="switchTab('auto')">🤖 自動化</button>
-    <button class="tab-btn" onclick="switchTab('achieve')">🏆 実績</button>
-    <button class="tab-btn" onclick="switchTab('gacha')">🎰 ガチャ</button>
-    <button class="tab-btn" onclick="switchTab('reincarnation')">🔄 転生</button>
+    <button class="tab-btn active" onclick="switchTab('hero', this)">👤 ステータス</button>
+    <button class="tab-btn" onclick="switchTab('town', this)">🏢 街</button>
+    <button class="tab-btn" onclick="switchTab('battle', this)">⚔️ 戦闘</button>
+    <button class="tab-btn" onclick="switchTab('research', this)">🔬 研究</button>
+    <button class="tab-btn" onclick="switchTab('auto', this)">🤖 自動化</button>
+    <button class="tab-btn" onclick="switchTab('achieve', this)">🏆 実績</button>
+    <button class="tab-btn" onclick="switchTab('gacha', this)">🎰 ガチャ・編成</button>
+    <button class="tab-btn" onclick="switchTab('reincarnation', this)">🔄 転生</button>
   </div>
 
   <!-- 1. ステータスタブ -->
@@ -251,15 +390,15 @@
     <div class="card-box">
       <h3>ステータス割り振り</h3>
       <div class="list-item">
-        <span>攻撃力: <b id="stat-atk">5</b></span>
+        <span>パーティ攻撃力: <b id="stat-atk">5</b></span>
         <button onclick="addStat('atk')">＋ 強化 (1Pt)</button>
       </div>
       <div class="list-item">
-        <span>防御力: <b id="stat-def">0</b></span>
+        <span>防御力: <b id="stat-def">1</b></span>
         <button onclick="addStat('def')">＋ 強化 (1Pt)</button>
       </div>
       <div class="list-item">
-        <span>最大HP: <b id="stat-maxhp">50</b></span>
+        <span>最大HP: <b id="stat-maxhp">60</b></span>
         <button onclick="addStat('hp')">＋ 強化 (1Pt)</button>
       </div>
       <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
@@ -279,13 +418,17 @@
   <div id="tab-town" class="tab-content">
     <div class="card-box" style="text-align: center;">
       <h3>ギルド本部 (メインタップ)</h3>
-      <button onclick="tapGuild()">ゴールド獲得！ (+1G)</button>
+      <button onclick="tapGuild()">ゴールド獲得！ (+2G)</button>
     </div>
 
     <h3>タウン (敷地: <span id="town-size">3</span>x<span id="town-size-2">3</span>)</h3>
+    <div id="move-mode-banner" class="move-banner">
+      <span>移動先のマスを選択してください（別の建物を選ぶと入れ替わります）</span>
+      <button class="slot-mini-btn" style="background:#555; flex:none; padding:4px 8px;" onclick="cancelMoveBuilding()">キャンセル</button>
+    </div>
     <div class="town-grid" id="town-grid"></div>
     <div style="text-align: center; margin-bottom: 15px;">
-      <button onclick="expandLand()">土地を拡張 (コスト: <span id="land-cost">500</span>G)</button>
+      <button onclick="expandLand()">土地を拡張 (コスト: <span id="land-cost">250</span>G)</button>
     </div>
   </div>
 
@@ -298,7 +441,7 @@
         <div class="bar-bg" style="height:14px; margin:8px 0;">
           <div id="enemy-hp-fill" class="hp-fill" style="background:#e74c3c;"></div>
         </div>
-        <div>HP: <span id="enemy-hp">10</span> / <span id="enemy-max-hp">10</span> (攻: <span id="enemy-atk">2</span>)</div>
+        <div>HP: <span id="enemy-hp">8</span> / <span id="enemy-max-hp">8</span> (攻: <span id="enemy-atk">1</span>)</div>
         <p style="font-size:0.75rem; color:var(--text-sub); margin:4px 0 0 0;">(タップで手動攻撃！)</p>
       </div>
 
@@ -328,14 +471,18 @@
     <div id="achievement-list"></div>
   </div>
 
-  <!-- 7. ガチャタブ -->
+  <!-- 7. ガチャ・編成タブ -->
   <div id="tab-gacha" class="tab-content">
     <div class="card-box" style="text-align: center;">
       <h3>冒険者スカウト</h3>
       <p style="font-size: 0.85rem;">コスト: <b>50 ソウル</b></p>
       <button onclick="pullGacha()">ガチャを引く</button>
     </div>
-    <h3>所有仲間一覧</h3>
+
+    <h3>パーティ編成 (メイン1人 ＋ サブ2人)</h3>
+    <div class="party-grid" id="party-slots-view"></div>
+
+    <h3>所有仲間一覧 (サブ枠へ編成)</h3>
     <div id="owned-char-list"></div>
   </div>
 
@@ -371,57 +518,117 @@
   let game = {
     gold: 0, wood: 0, stone: 0, soul: 0,
     heroLv: 1, heroXp: 0, statPt: 0,
-    baseAtk: 5, baseDef: 0, baseMaxHp: 50, curHp: 50,
+    baseAtk: 5, baseDef: 1, baseMaxHp: 60, curHp: 60,
     autoStatMode: 'none',
     townLevel: 3,
     buildings: {},
-    enemyMaxHp: 10, enemyHp: 10, enemyAtk: 2, stage: 1,
+    enemyMaxHp: 8, enemyHp: 8, enemyAtk: 1, stage: 1,
     skills: { autoAttack: 0, fireball: 0 },
-    researches: {}, // { id: level }
+    researches: {},
+    completedResearchCount: 0,
     activeResearches: [],
-    researchProgress: {}, // { id: seconds }
+    researchProgress: {},
     autoBuild: false, autoResearch: false,
     achievements: {},
+    reincarnationCount: 0,
     characters: [],
+    party: { sub1: null, sub2: null },
     reincarnatePoints: 0,
     upgrades: { shikaiSpeed: 0, offlineMaxTime: 0 },
     lastSaveTime: Date.now()
   };
 
   let targetBuildingSlot = null;
+  let movingFromSlot = null;
 
   const BUILDING_TYPES = {
-    gold_mine: { name: '金鉱', baseCost: {gold: 50}, goldGen: 2, unit: 'G/秒' },
-    lumber_mill: { name: '伐採所', baseCost: {gold: 100}, woodGen: 1, unit: '木/秒' },
-    quarry: { name: '採掘所', baseCost: {gold: 200, wood: 50}, stoneGen: 1, unit: '鉱/秒' },
-    lab: { name: '研究所', baseCost: {gold: 500, stone: 100}, unit: '研究枠追加' }
+    gold_mine: { name: '金鉱', baseCost: {gold: 25}, costMult: 1.38, goldGen: 3, unit: 'G/秒' },
+    lumber_mill: { name: '伐採所', baseCost: {gold: 60}, costMult: 1.4, woodGen: 1.5, unit: '木/秒' },
+    quarry: { name: '採掘所', baseCost: {gold: 120, wood: 20}, costMult: 1.42, stoneGen: 1, unit: '鉱/秒' },
+    lab: { name: '研究所', baseCost: {gold: 250, stone: 40}, costMult: 1.6, labSlots: 1, unit: '研究枠+1/Lv' }
   };
 
   const SKILL_DATA = [
-    { id: 'autoAttack', name: 'オートアタック', baseCost: 100, desc: '自動で手動と同等の攻撃（1秒毎）' },
-    { id: 'fireball', name: 'ファイアボール', baseCost: 500, desc: '定期的に大ダメージ魔法（2秒毎）' }
+    { id: 'autoAttack', name: 'オートアタック', baseCost: 60, costMult: 1.45, desc: '自動で手動と同等の攻撃（1秒毎）' },
+    { id: 'fireball', name: 'ファイアボール', baseCost: 220, costMult: 1.5, desc: '定期的に2.5倍魔法攻撃（1.8秒毎）' }
   ];
 
   const RESEARCH_DATA = [
-    { id: 'res_atk', name: '鍛錬術', baseTime: 20, baseCost: {gold: 100}, effectText: '攻撃力 +3' },
-    { id: 'res_hp', name: '体力増強', baseTime: 25, baseCost: {gold: 150}, effectText: '最大HP +20' },
-    { id: 'res_slot', name: '研究拡張', baseTime: 60, baseCost: {gold: 1000, wood: 200}, effectText: '研究枠 +1', unlockReq: 'ach_stage5' }
+    { id: 'res_atk', name: '鍛錬術', baseTime: 12, timeMult: 1.22, baseCost: {gold: 60}, costMult: 1.55, effectText: '攻撃力 +3' },
+    { id: 'res_hp', name: '体力増強', baseTime: 15, timeMult: 1.22, baseCost: {gold: 90}, costMult: 1.55, effectText: '最大HP +25' },
+    { id: 'res_slot', name: '研究拡張', baseTime: 35, timeMult: 1.25, baseCost: {gold: 450, wood: 80}, costMult: 1.65, effectText: '研究枠 +1', unlockReq: 'ach_kill10' }
   ];
 
   const AUTO_UPGRADES = [
-    { id: 'autoBuild', name: '全自動建築機', cost: {gold: 5000, stone: 1000}, desc: '買える最も安い建物を自動LvUP' },
-    { id: 'autoResearch', name: '自動研究システム', cost: {gold: 10000, stone: 2000}, desc: '枠が空いている場合、自動で研究開始' }
+    { id: 'autoBuild', name: '全自動建築機', cost: {gold: 2500, stone: 400}, desc: '買える建物を自動LvUP' },
+    { id: 'autoResearch', name: '自動研究システム', cost: {gold: 4500, stone: 800}, desc: '枠が空いている場合、自動で研究開始' }
   ];
 
   const ACHIEVEMENTS_DATA = [
-    { id: 'ach_kill10', name: '初陣', desc: '敵を10体撃破する', check: () => game.stage > 10, reward: '研究「研究拡張」解放' },
-    { id: 'ach_gold1k', name: '資産家', desc: '所持金1000G突破', check: () => game.gold >= 1000, reward: 'ソウル +50' }
+    {
+      id: 'ach_kill10',
+      name: '初陣',
+      desc: 'ステージ11に到達する',
+      check: () => game.stage > 10,
+      reward: '研究「研究拡張」解放',
+      onUnlock: () => {}
+    },
+    {
+      id: 'ach_gold1k',
+      name: '資産家',
+      desc: '所持金1,000G突破',
+      check: () => game.gold >= 1000,
+      reward: 'ソウル +50',
+      onUnlock: () => { game.soul += 50; }
+    },
+    {
+      id: 'ach_stage20',
+      name: 'ダンジョン踏破者',
+      desc: 'ステージ20に到達する',
+      check: () => game.stage >= 20,
+      reward: '基礎攻撃力 +5',
+      onUnlock: () => { game.baseAtk += 5; }
+    },
+    {
+      id: 'ach_lv10',
+      name: '熟練の冒険者',
+      desc: 'プレイヤーLv.10に到達する',
+      check: () => game.heroLv >= 10,
+      reward: 'ステータスPt +5',
+      onUnlock: () => { game.statPt += 5; }
+    },
+    {
+      id: 'ach_town20',
+      name: '発展する街',
+      desc: '建物レベルの合計20達成',
+      check: () => getTotalBuildingLevels() >= 20,
+      reward: '建物生産量 +10%',
+      onUnlock: () => {}
+    },
+    {
+      id: 'ach_res5',
+      name: '探求者',
+      desc: '研究を累計5回完了する',
+      check: () => (game.completedResearchCount || 0) >= 5,
+      reward: '研究枠 +1',
+      onUnlock: () => {}
+    },
+    {
+      id: 'ach_reinc1',
+      name: '輪廻の始まり',
+      desc: '転生を1回実行する',
+      check: () => (game.reincarnationCount || 0) >= 1,
+      reward: '転生Pt +10',
+      onUnlock: () => { game.reincarnatePoints += 10; }
+    }
   ];
 
   const GACHA_POOL = [
     { name: '見習い魔導士', atk: 3 },
     { name: 'エルフの弓使い', atk: 6 },
-    { name: '重騎士', atk: 10 }
+    { name: '重騎士', atk: 10 },
+    { name: '双剣の暗殺者', atk: 14 },
+    { name: '聖騎士', atk: 18 }
   ];
 
   const REINCARNATE_UPGRADES = [
@@ -431,28 +638,122 @@
 
   function init() {
     loadGameData();
+    normalizeCharactersAndParty();
     calculateOfflineProgress();
     document.getElementById('auto-stat-mode').value = game.autoStatMode || 'none';
+    checkAchievements();
     renderAll();
   }
 
-  function switchTab(tabName) {
+  function normalizeCharactersAndParty() {
+    if (!Array.isArray(game.characters)) game.characters = [];
+    game.characters.forEach((c, idx) => {
+      if (!c.id) c.id = `char_legacy_${idx}_${Date.now()}`;
+    });
+    if (!game.party || typeof game.party !== 'object') {
+      game.party = { sub1: null, sub2: null };
+    }
+    const validIds = new Set(game.characters.map(c => c.id));
+    if (game.party.sub1 && !validIds.has(game.party.sub1)) game.party.sub1 = null;
+    if (game.party.sub2 && !validIds.has(game.party.sub2)) game.party.sub2 = null;
+    if (game.party.sub1 && game.party.sub1 === game.party.sub2) game.party.sub2 = null;
+  }
+
+  function switchTab(tabName, btnEl) {
+    if (tabName !== 'town') movingFromSlot = null;
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
     document.getElementById('tab-' + tabName).classList.add('active');
-    event.currentTarget.classList.add('active');
+    if (btnEl) btnEl.classList.add('active');
+  }
+
+  function getNextXp(lv) {
+    return 10 + (lv - 1) * 8;
+  }
+
+  function getLandCostGold(townLv) {
+    return 250 + (townLv - 3) * 200;
+  }
+
+  function getEnemyStatsForStage(stage) {
+    return {
+      maxHp: Math.floor(8 * Math.pow(1.14, stage - 1)),
+      atk: Math.max(1, Math.floor(1 + (stage - 1) * 0.45))
+    };
+  }
+
+  function getPendingReincarnatePoints() {
+    return Math.floor(game.gold / 500) + Math.floor(game.stage / 3) + 5;
+  }
+
+  function getTotalBuildingLevels() {
+    let total = 0;
+    for (let pos in game.buildings) {
+      total += (game.buildings[pos].level || 0);
+    }
+    return total;
+  }
+
+  function getLabBonusSlots() {
+    let slots = 0;
+    for (let pos in game.buildings) {
+      let b = game.buildings[pos];
+      if (b && b.type === 'lab') {
+        slots += (b.level || 1);
+      }
+    }
+    return slots;
+  }
+
+  function getProductionMultiplier() {
+    let mult = 1;
+    if (game.achievements['ach_town20']) mult += 0.1;
+    return mult;
+  }
+
+  function getMaxResearchSlots() {
+    let base = 1;
+    let fromRes = game.researches['res_slot'] || 0;
+    let fromLab = getLabBonusSlots();
+    let fromAch = game.achievements['ach_res5'] ? 1 : 0;
+    return base + fromRes + fromLab + fromAch;
+  }
+
+  function getSubPartyAtkBonus() {
+    let bonus = 0;
+    const sub1 = game.characters.find(c => c.id === game.party.sub1);
+    const sub2 = game.characters.find(c => c.id === game.party.sub2);
+    if (sub1) bonus += sub1.atk;
+    if (sub2) bonus += sub2.atk;
+    return bonus;
   }
 
   function getHeroAtk() {
-    let bonus = 0;
-    game.characters.forEach(c => bonus += c.atk);
     let resLv = game.researches['res_atk'] || 0;
-    return game.baseAtk + bonus + (resLv * 3);
+    return game.baseAtk + getSubPartyAtkBonus() + (resLv * 3);
   }
 
   function getHeroMaxHp() {
     let resLv = game.researches['res_hp'] || 0;
-    return game.baseMaxHp + (resLv * 20);
+    return game.baseMaxHp + (resLv * 25);
+  }
+
+  function assignSubMember(slotKey, charId) {
+    if (slotKey !== 'sub1' && slotKey !== 'sub2') return;
+    const otherKey = slotKey === 'sub1' ? 'sub2' : 'sub1';
+    if (game.party[otherKey] === charId) {
+      game.party[otherKey] = game.party[slotKey];
+    }
+    game.party[slotKey] = charId;
+    renderGacha();
+    renderHeroStatus();
+  }
+
+  function clearSubSlot(slotKey) {
+    if (slotKey !== 'sub1' && slotKey !== 'sub2') return;
+    game.party[slotKey] = null;
+    renderGacha();
+    renderHeroStatus();
   }
 
   function addStat(type) {
@@ -460,8 +761,14 @@
     game.statPt--;
     if (type === 'atk') game.baseAtk += 2;
     if (type === 'def') game.baseDef += 1;
-    if (type === 'hp') game.baseMaxHp += 10;
+    if (type === 'hp') {
+      game.baseMaxHp += 15;
+      game.curHp = Math.min(getHeroMaxHp(), game.curHp + 15);
+    }
+    checkAchievements();
     renderHeroStatus();
+    renderGacha();
+    renderAchievements();
   }
 
   function processAutoStat() {
@@ -471,9 +778,9 @@
       else if (game.autoStatMode === 'def') addStat('def');
       else if (game.autoStatMode === 'hp') addStat('hp');
       else if (game.autoStatMode === 'balance') {
-        let min = Math.min(game.baseAtk, game.baseDef * 2, game.baseMaxHp / 5);
+        let min = Math.min(game.baseAtk, game.baseDef * 3, game.baseMaxHp / 10);
         if (min === game.baseAtk) addStat('atk');
-        else if (min === game.baseDef * 2) addStat('def');
+        else if (min === game.baseDef * 3) addStat('def');
         else addStat('hp');
       }
     }
@@ -481,18 +788,27 @@
 
   function gainXp(amount) {
     game.heroXp += amount;
-    let nextXp = game.heroLv * 10;
+    let nextXp = getNextXp(game.heroLv);
     while (game.heroXp >= nextXp) {
       game.heroXp -= nextXp;
       game.heroLv++;
       game.statPt += 3;
-      nextXp = game.heroLv * 10;
+      game.curHp = getHeroMaxHp();
+      nextXp = getNextXp(game.heroLv);
     }
     processAutoStat();
+    checkAchievements();
     renderHeroStatus();
+    renderGacha();
+    renderAchievements();
   }
 
-  function tapGuild() { game.gold += 1; updateResourcesUI(); }
+  function tapGuild() {
+    game.gold += 2;
+    checkAchievements();
+    updateResourcesUI();
+    renderAchievements();
+  }
 
   function attackEnemy() {
     let dmg = Math.max(1, getHeroAtk());
@@ -502,41 +818,44 @@
   }
 
   function defeatEnemy() {
-    game.gold += game.stage * 5;
+    game.gold += game.stage * 8;
     game.soul += 1;
-    gainXp(game.stage * 2);
+    gainXp(3 + Math.floor(game.stage * 1.5));
 
     let shrinkSeconds = 1 + (game.upgrades.shikaiSpeed || 0);
     advanceResearch(shrinkSeconds);
 
     game.stage++;
-    game.enemyMaxHp = Math.floor(10 * Math.pow(1.2, game.stage - 1));
-    game.enemyHp = game.enemyMaxHp;
-    game.enemyAtk = Math.floor(1 + game.stage * 0.8);
+    let nextEnemy = getEnemyStatsForStage(game.stage);
+    game.enemyMaxHp = nextEnemy.maxHp;
+    game.enemyHp = nextEnemy.maxHp;
+    game.enemyAtk = nextEnemy.atk;
     checkAchievements();
+    renderAchievements();
+    renderResearch();
   }
 
   function enemyAttack() {
     let dmg = Math.max(0, game.enemyAtk - game.baseDef);
     game.curHp -= dmg;
     if (game.curHp <= 0) {
-      // 敗北：HP全快でステージ1つ戻る
       game.curHp = getHeroMaxHp();
       game.stage = Math.max(1, game.stage - 1);
-      game.enemyMaxHp = Math.floor(10 * Math.pow(1.2, game.stage - 1));
-      game.enemyHp = game.enemyMaxHp;
-      game.enemyAtk = Math.floor(1 + game.stage * 0.8);
+      let prevEnemy = getEnemyStatsForStage(game.stage);
+      game.enemyMaxHp = prevEnemy.maxHp;
+      game.enemyHp = prevEnemy.maxHp;
+      game.enemyAtk = prevEnemy.atk;
     }
     renderHeroStatus();
   }
 
   function getBuildingCost(typeKey, level) {
-    let baseCost = BUILDING_TYPES[typeKey].baseCost;
-    let mult = Math.pow(1.5, level - 1);
+    let def = BUILDING_TYPES[typeKey];
+    let mult = Math.pow(def.costMult || 1.4, level - 1);
     let cost = {};
-    if (baseCost.gold) cost.gold = Math.floor(baseCost.gold * mult);
-    if (baseCost.wood) cost.wood = Math.floor(baseCost.wood * mult);
-    if (baseCost.stone) cost.stone = Math.floor(baseCost.stone * mult);
+    if (def.baseCost.gold) cost.gold = Math.floor(def.baseCost.gold * mult);
+    if (def.baseCost.wood) cost.wood = Math.floor(def.baseCost.wood * mult);
+    if (def.baseCost.stone) cost.stone = Math.floor(def.baseCost.stone * mult);
     return cost;
   }
 
@@ -546,6 +865,54 @@
     if (cost.wood) p.push(`${cost.wood}木`);
     if (cost.stone) p.push(`${cost.stone}鉱`);
     return p.join(' ');
+  }
+
+  function startMoveBuilding(slotIndex) {
+    if (!game.buildings[slotIndex]) return;
+    movingFromSlot = slotIndex;
+    renderTown();
+  }
+
+  function cancelMoveBuilding() {
+    movingFromSlot = null;
+    renderTown();
+  }
+
+  function handleMoveTargetSlot(targetIndex) {
+    if (movingFromSlot === null) return;
+    if (movingFromSlot === targetIndex) {
+      movingFromSlot = null;
+      renderTown();
+      return;
+    }
+    let sourceBuilding = game.buildings[movingFromSlot];
+    let targetBuilding = game.buildings[targetIndex] || null;
+    if (!sourceBuilding) {
+      movingFromSlot = null;
+      renderTown();
+      return;
+    }
+    if (targetBuilding) {
+      game.buildings[movingFromSlot] = targetBuilding;
+      game.buildings[targetIndex] = sourceBuilding;
+    } else {
+      game.buildings[targetIndex] = sourceBuilding;
+      delete game.buildings[movingFromSlot];
+    }
+    movingFromSlot = null;
+    renderTown();
+    renderResearch();
+  }
+
+  function removeBuilding(slotIndex) {
+    let b = game.buildings[slotIndex];
+    if (!b) return;
+    let name = BUILDING_TYPES[b.type].name;
+    if (!confirm(`${name} (Lv.${b.level}) を撤去しますか？\n※資材は戻りません。`)) return;
+    if (movingFromSlot === slotIndex) movingFromSlot = null;
+    delete game.buildings[slotIndex];
+    renderTown();
+    renderResearch();
   }
 
   function openBuildModal(slotIndex) {
@@ -573,7 +940,10 @@
       payCost(cost);
       game.buildings[targetBuildingSlot] = { type: typeKey, level: 1 };
       closeBuildModal();
+      checkAchievements();
       renderTown();
+      renderResearch();
+      renderAchievements();
       updateResourcesUI();
     } else { alert('資源が足りません'); }
   }
@@ -585,13 +955,16 @@
     if (canAfford(cost)) {
       payCost(cost);
       b.level++;
+      checkAchievements();
       renderTown();
+      renderResearch();
+      renderAchievements();
       updateResourcesUI();
     } else { alert('資源が足りません'); }
   }
 
   function expandLand() {
-    let cost = { gold: game.townLevel * 300 };
+    let cost = { gold: getLandCostGold(game.townLevel) };
     if (canAfford(cost) && game.townLevel < 5) {
       payCost(cost);
       game.townLevel++;
@@ -600,10 +973,15 @@
     }
   }
 
+  function getResearchTargetTime(resId, curLv) {
+    let res = RESEARCH_DATA.find(r => r.id === resId);
+    return Math.floor(res.baseTime * Math.pow(res.timeMult || 1.25, curLv));
+  }
+
   function getResearchCost(resId) {
     let res = RESEARCH_DATA.find(r => r.id === resId);
     let curLv = game.researches[resId] || 0;
-    let mult = Math.pow(1.8, curLv);
+    let mult = Math.pow(res.costMult || 1.6, curLv);
     let cost = {};
     if (res.baseCost.gold) cost.gold = Math.floor(res.baseCost.gold * mult);
     if (res.baseCost.wood) cost.wood = Math.floor(res.baseCost.wood * mult);
@@ -614,27 +992,35 @@
   function advanceResearch(seconds) {
     if (!game.activeResearches || game.activeResearches.length === 0) return;
     let toRemove = [];
+    let completedAny = false;
     game.activeResearches.forEach(resId => {
       if (!game.researchProgress[resId]) game.researchProgress[resId] = 0;
       game.researchProgress[resId] += seconds;
-      let res = RESEARCH_DATA.find(r => r.id === resId);
       let curLv = game.researches[resId] || 0;
-      let targetTime = Math.floor(res.baseTime * Math.pow(1.3, curLv));
+      let targetTime = getResearchTargetTime(resId, curLv);
 
       if (game.researchProgress[resId] >= targetTime) {
         game.researches[resId] = curLv + 1;
+        game.completedResearchCount = (game.completedResearchCount || 0) + 1;
         delete game.researchProgress[resId];
         toRemove.push(resId);
+        completedAny = true;
       }
     });
-    game.activeResearches = game.activeResearches.filter(id => !toRemove.includes(id));
+    if (completedAny) {
+      game.activeResearches = game.activeResearches.filter(id => !toRemove.includes(id));
+      checkAchievements();
+      renderAchievements();
+    }
     renderResearch();
     renderHeroStatus();
+    renderGacha();
   }
 
   function startResearch(id) {
-    let maxSlots = 1 + (game.researches['res_slot'] || 0);
+    let maxSlots = getMaxResearchSlots();
     if (game.activeResearches.length >= maxSlots) { alert('研究枠がいっぱいです'); return; }
+    if (game.activeResearches.includes(id)) return;
     let cost = getResearchCost(id);
     if (canAfford(cost)) {
       payCost(cost);
@@ -645,10 +1031,14 @@
     } else { alert('資源が足りません'); }
   }
 
-  function buySkill(skillId) {
+  function getSkillCost(skillId, curLv) {
     let s = SKILL_DATA.find(x => x.id === skillId);
+    return Math.floor(s.baseCost * Math.pow(s.costMult || 1.5, curLv));
+  }
+
+  function buySkill(skillId) {
     let curLv = game.skills[skillId] || 0;
-    let cost = { gold: Math.floor(s.baseCost * Math.pow(1.6, curLv)) };
+    let cost = { gold: getSkillCost(skillId, curLv) };
     if (canAfford(cost)) {
       payCost(cost);
       game.skills[skillId] = curLv + 1;
@@ -671,7 +1061,14 @@
     if (game.soul < 50) { alert('ソウルが足りません (50必要)'); return; }
     game.soul -= 50;
     let t = GACHA_POOL[Math.floor(Math.random() * GACHA_POOL.length)];
-    game.characters.push({ name: t.name, atk: t.atk });
+    let newChar = {
+      id: `char_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+      name: t.name,
+      atk: t.atk
+    };
+    game.characters.push(newChar);
+    if (!game.party.sub1) game.party.sub1 = newChar.id;
+    else if (!game.party.sub2) game.party.sub2 = newChar.id;
     renderGacha();
     updateResourcesUI();
     renderHeroStatus();
@@ -681,23 +1078,27 @@
     ACHIEVEMENTS_DATA.forEach(a => {
       if (!game.achievements[a.id] && a.check()) {
         game.achievements[a.id] = true;
-        if (a.id === 'ach_gold1k') game.soul += 50;
-        renderAchievements();
+        if (typeof a.onUnlock === 'function') a.onUnlock();
       }
     });
   }
 
   function reincarnate() {
-    let pt = Math.floor(game.gold / 1000) + 5;
+    let pt = getPendingReincarnatePoints();
     if (confirm(`転生しますか？ (獲得予定: ${pt} Pt)`)) {
+      movingFromSlot = null;
+      game.reincarnationCount = (game.reincarnationCount || 0) + 1;
       game.reincarnatePoints += pt;
       game.gold = 0; game.wood = 0; game.stone = 0;
       game.heroLv = 1; game.heroXp = 0; game.statPt = 0;
-      game.stage = 1; game.enemyMaxHp = 10; game.enemyHp = 10;
+      game.stage = 1;
+      let initEnemy = getEnemyStatsForStage(1);
+      game.enemyMaxHp = initEnemy.maxHp; game.enemyHp = initEnemy.maxHp; game.enemyAtk = initEnemy.atk;
       game.townLevel = 3; game.buildings = {};
       game.researches = {}; game.activeResearches = []; game.researchProgress = {};
       game.skills = { autoAttack: 0, fireball: 0 };
       game.curHp = getHeroMaxHp();
+      checkAchievements();
       renderAll();
       alert('転生しました');
     }
@@ -716,47 +1117,47 @@
     if (cost.stone) game.stone -= cost.stone;
   }
 
-  // --- メインタイマーループ (100ms) ---
   let autoSkillTimer = 0;
+  let fireballTimer = 0;
   let enemyAttackTimer = 0;
+  let achieveCheckTimer = 0;
 
   setInterval(() => {
-    // 1. 資源自動受給
+    let mult = getProductionMultiplier();
     let goldGen = 0, woodGen = 0, stoneGen = 0;
     for (let pos in game.buildings) {
       let b = game.buildings[pos];
       let def = BUILDING_TYPES[b.type];
-      if (def.goldGen) goldGen += def.goldGen * b.level;
-      if (def.woodGen) woodGen += def.woodGen * b.level;
-      if (def.stoneGen) stoneGen += def.stoneGen * b.level;
+      if (def.goldGen) goldGen += def.goldGen * b.level * mult;
+      if (def.woodGen) woodGen += def.woodGen * b.level * mult;
+      if (def.stoneGen) stoneGen += def.stoneGen * b.level * mult;
     }
     game.gold += goldGen / 10;
     game.wood += woodGen / 10;
     game.stone += stoneGen / 10;
 
-    // 2. 時間経過研究進行
     advanceResearch(0.1);
 
-    // 3. 自動攻撃スキル
     autoSkillTimer += 0.1;
     if (game.skills.autoAttack > 0 && autoSkillTimer >= 1.0) {
       attackEnemy();
       autoSkillTimer = 0;
     }
-    if (game.skills.fireball > 0 && autoSkillTimer >= 2.0) {
-      game.enemyHp -= getHeroAtk() * 2 * game.skills.fireball;
+
+    fireballTimer += 0.1;
+    if (game.skills.fireball > 0 && fireballTimer >= 1.8) {
+      game.enemyHp -= Math.floor(getHeroAtk() * 2.5 * game.skills.fireball);
       if (game.enemyHp <= 0) defeatEnemy();
       updateBattleUI();
+      fireballTimer = 0;
     }
 
-    // 4. 敵からの反撃 (1.5秒毎)
     enemyAttackTimer += 0.1;
     if (enemyAttackTimer >= 1.5) {
       enemyAttack();
       enemyAttackTimer = 0;
     }
 
-    // 5. 自動建築処理
     if (game.autoBuild) {
       for (let slot in game.buildings) {
         let b = game.buildings[slot];
@@ -765,11 +1166,11 @@
       }
     }
 
-    // 6. 自動研究処理
     if (game.autoResearch) {
-      let maxSlots = 1 + (game.researches['res_slot'] || 0);
+      let maxSlots = getMaxResearchSlots();
       if (game.activeResearches.length < maxSlots) {
         RESEARCH_DATA.forEach(r => {
+          if (r.unlockReq && !game.achievements[r.unlockReq]) return;
           let cost = getResearchCost(r.id);
           if (canAfford(cost) && !game.activeResearches.includes(r.id)) {
             startResearch(r.id);
@@ -778,10 +1179,16 @@
       }
     }
 
+    achieveCheckTimer += 0.1;
+    if (achieveCheckTimer >= 1.0) {
+      checkAchievements();
+      renderAchievements();
+      achieveCheckTimer = 0;
+    }
+
     updateResourcesUI();
   }, 100);
 
-  // --- UI描画処理 ---
   function renderHeroStatus() {
     document.getElementById('hero-lv').innerText = game.heroLv;
     document.getElementById('hero-stat-pt').innerText = game.statPt;
@@ -791,7 +1198,7 @@
     document.getElementById('hero-max-hp').innerText = maxHp;
     document.getElementById('hero-hp-fill').style.width = Math.max(0, (game.curHp / maxHp) * 100) + '%';
 
-    let nextXp = game.heroLv * 10;
+    let nextXp = getNextXp(game.heroLv);
     document.getElementById('hero-xp').innerText = game.heroXp;
     document.getElementById('hero-next-xp').innerText = nextXp;
     document.getElementById('hero-xp-fill').style.width = (game.heroXp / nextXp * 100) + '%';
@@ -806,7 +1213,7 @@
     document.getElementById('res-wood').innerText = Math.floor(game.wood).toLocaleString();
     document.getElementById('res-stone').innerText = Math.floor(game.stone).toLocaleString();
     document.getElementById('res-soul').innerText = Math.floor(game.soul).toLocaleString();
-    document.getElementById('pending-reincarnate-pt').innerText = Math.floor(game.gold / 1000) + 5;
+    document.getElementById('pending-reincarnate-pt').innerText = getPendingReincarnatePoints();
   }
 
   function updateBattleUI() {
@@ -821,31 +1228,68 @@
   function renderTown() {
     document.getElementById('town-size').innerText = game.townLevel;
     document.getElementById('town-size-2').innerText = game.townLevel;
-    document.getElementById('land-cost').innerText = game.townLevel * 300;
+    document.getElementById('land-cost').innerText = getLandCostGold(game.townLevel);
+
+    let banner = document.getElementById('move-mode-banner');
+    banner.style.display = movingFromSlot !== null ? 'flex' : 'none';
 
     let gridContainer = document.getElementById('town-grid');
     gridContainer.innerHTML = '';
-    gridContainer.style.gridTemplateColumns = `repeat(${game.townLevel}, 1fr)`;
+    gridContainer.style.gridTemplateColumns = `repeat(${game.townLevel}, minmax(0, 1fr))`;
 
+    let mult = getProductionMultiplier();
     let totalSlots = game.townLevel * game.townLevel;
     for (let i = 0; i < totalSlots; i++) {
       let slotEl = document.createElement('div');
       slotEl.className = 'building-slot';
       let b = game.buildings[i];
+
+      if (movingFromSlot !== null) {
+        if (i === movingFromSlot) {
+          slotEl.classList.add('built', 'moving-source');
+          slotEl.innerHTML = `
+            <div class="slot-title"><b>移動元</b></div>
+            <div class="slot-effect">${b ? BUILDING_TYPES[b.type].name + ' Lv.' + b.level : ''}</div>
+            <div style="font-size:0.62rem; color:#93c5fd;">押して解除</div>
+          `;
+          slotEl.onclick = () => cancelMoveBuilding();
+        } else {
+          slotEl.classList.add('move-target');
+          slotEl.innerHTML = `
+            <div class="slot-title">${b ? '<b>' + BUILDING_TYPES[b.type].name + '</b> Lv.' + b.level : '<span style="color:#93c5fd;">空きマス</span>'}</div>
+            <div class="slot-effect">${b ? '押して入替' : '押して移動'}</div>
+          `;
+          slotEl.onclick = () => handleMoveTargetSlot(i);
+        }
+        gridContainer.appendChild(slotEl);
+        continue;
+      }
+
       if (b) {
         slotEl.classList.add('built');
         let def = BUILDING_TYPES[b.type];
         let nextCost = getBuildingCost(b.type, b.level + 1);
-        let curGen = (def.goldGen || def.woodGen || def.stoneGen || 1) * b.level;
-        let nextGen = (def.goldGen || def.woodGen || def.stoneGen || 1) * (b.level + 1);
+        let effectText = '';
+        if (b.type === 'lab') {
+          effectText = `研究枠+${b.level}➔+${b.level + 1}`;
+        } else {
+          let base = def.goldGen || def.woodGen || def.stoneGen || 1;
+          let curGen = Math.floor(base * b.level * mult * 10) / 10;
+          let nextGen = Math.floor(base * (b.level + 1) * mult * 10) / 10;
+          effectText = `+${curGen}➔+${nextGen}${def.unit}`;
+        }
 
         slotEl.innerHTML = `
-          <div><b>${def.name}</b> <span style="color:var(--gold)">Lv.${b.level}</span></div>
-          <div style="font-size:0.7rem; color:var(--text-sub);">効果: +${curGen}➔+${nextGen} ${def.unit}</div>
-          <button onclick="upgradeBuilding(${i})" style="margin-top:4px;">LvUP (${formatCostText(nextCost)})</button>
+          <div class="slot-title"><b>${def.name}</b> <span style="color:var(--gold)">Lv.${b.level}</span></div>
+          <div class="slot-effect">${effectText}</div>
+          <button class="slot-upgrade-btn" onclick="upgradeBuilding(${i})">LvUP (${formatCostText(nextCost)})</button>
+          <div class="slot-actions">
+            <button class="slot-mini-btn btn-move" onclick="startMoveBuilding(${i})">移動</button>
+            <button class="slot-mini-btn btn-remove" onclick="removeBuilding(${i})">撤去</button>
+          </div>
         `;
       } else {
-        slotEl.innerHTML = `<span style="font-size:0.8rem; color:var(--text-sub);">＋ 建設</span>`;
+        slotEl.innerHTML = `<span style="font-size:0.75rem; color:var(--text-sub);">＋ 建設</span>`;
         slotEl.onclick = () => openBuildModal(i);
       }
       gridContainer.appendChild(slotEl);
@@ -855,7 +1299,7 @@
   function renderResearch() {
     let container = document.getElementById('research-list');
     container.innerHTML = '';
-    let maxSlots = 1 + (game.researches['res_slot'] || 0);
+    let maxSlots = getMaxResearchSlots();
     document.getElementById('research-slots').innerText = game.activeResearches.length;
     document.getElementById('research-max-slots').innerText = maxSlots;
 
@@ -865,7 +1309,7 @@
       let costText = formatCostText(getResearchCost(res.id));
       let isWorking = game.activeResearches.includes(res.id);
       let progress = Math.floor(game.researchProgress[res.id] || 0);
-      let targetTime = Math.floor(res.baseTime * Math.pow(1.3, curLv));
+      let targetTime = getResearchTargetTime(res.id, curLv);
 
       let html = `<div class="list-item"><div><b>${res.name}</b> <span style="color:var(--gold);">Lv.${curLv}</span> (${res.effectText})<br><small>コスト: ${costText} | 時間: ${targetTime}s</small></div>`;
       if (isWorking) html += `<span>進行中 (${progress}/${targetTime}s)</span>`;
@@ -880,7 +1324,7 @@
     container.innerHTML = '';
     SKILL_DATA.forEach(s => {
       let curLv = game.skills[s.id] || 0;
-      let cost = Math.floor(s.baseCost * Math.pow(1.6, curLv));
+      let cost = getSkillCost(s.id, curLv);
       container.innerHTML += `
         <div class="list-item">
           <div><b>${s.name}</b> (Lv.${curLv})<br><small>${s.desc}</small></div>
@@ -908,7 +1352,7 @@
     let container = document.getElementById('achievement-list');
     container.innerHTML = '';
     ACHIEVEMENTS_DATA.forEach(a => {
-      let isDone = game.achievements[a.id];
+      let isDone = !!game.achievements[a.id];
       container.innerHTML += `
         <div class="list-item">
           <div><b>${a.name}</b> - ${a.desc}<br><small>報酬: ${a.reward}</small></div>
@@ -919,16 +1363,70 @@
   }
 
   function renderGacha() {
+    const partyView = document.getElementById('party-slots-view');
+    const mainAtk = game.baseAtk + ((game.researches['res_atk'] || 0) * 3);
+    const sub1 = game.characters.find(c => c.id === game.party.sub1);
+    const sub2 = game.characters.find(c => c.id === game.party.sub2);
+
+    partyView.innerHTML = `
+      <div class="party-slot-card filled">
+        <div style="color:var(--gold); font-weight:bold;">メイン</div>
+        <div><b>見習い冒険者</b></div>
+        <div>ATK +${mainAtk}</div>
+        <div style="font-size:0.66rem; color:var(--text-sub);">固定</div>
+      </div>
+      <div class="party-slot-card ${sub1 ? 'filled' : ''}">
+        <div style="color:var(--text-sub); font-weight:bold;">サブ枠 1</div>
+        ${sub1
+          ? `<div><b>${sub1.name}</b></div><div>ATK +${sub1.atk}</div><button class="char-btn" style="background:#555;" onclick="clearSubSlot('sub1')">外す</button>`
+          : `<div style="color:var(--text-sub);">未編成</div><div style="font-size:0.66rem; color:var(--text-sub);">下から選択</div>`
+        }
+      </div>
+      <div class="party-slot-card ${sub2 ? 'filled' : ''}">
+        <div style="color:var(--text-sub); font-weight:bold;">サブ枠 2</div>
+        ${sub2
+          ? `<div><b>${sub2.name}</b></div><div>ATK +${sub2.atk}</div><button class="char-btn" style="background:#555;" onclick="clearSubSlot('sub2')">外す</button>`
+          : `<div style="color:var(--text-sub);">未編成</div><div style="font-size:0.66rem; color:var(--text-sub);">下から選択</div>`
+        }
+      </div>
+    `;
+
     let list = document.getElementById('owned-char-list');
     list.innerHTML = '';
+    if (game.characters.length === 0) {
+      list.innerHTML = `<div class="list-item"><span style="color:var(--text-sub);">まだ仲間がいません。ガチャでスカウトしよう！</span></div>`;
+      return;
+    }
+
     game.characters.forEach(c => {
-      list.innerHTML += `<div class="list-item"><b>${c.name}</b> <span>攻撃力 +${c.atk}</span></div>`;
+      const isSub1 = game.party.sub1 === c.id;
+      const isSub2 = game.party.sub2 === c.id;
+      const badge = isSub1 ? ' <span style="color:var(--gold);">[サブ1編成中]</span>' : (isSub2 ? ' <span style="color:var(--gold);">[サブ2編成中]</span>' : '');
+
+      list.innerHTML += `
+        <div class="list-item">
+          <div>
+            <b>${c.name}</b>${badge}<br>
+            <small>攻撃力 +${c.atk}</small>
+          </div>
+          <div class="char-actions">
+            ${isSub1
+              ? `<button class="char-btn" style="background:#555;" onclick="clearSubSlot('sub1')">サブ1解除</button>`
+              : `<button class="char-btn" onclick="assignSubMember('sub1', '${c.id}')">サブ1へ</button>`
+            }
+            ${isSub2
+              ? `<button class="char-btn" style="background:#555;" onclick="clearSubSlot('sub2')">サブ2解除</button>`
+              : `<button class="char-btn" onclick="assignSubMember('sub2', '${c.id}')">サブ2へ</button>`
+            }
+          </div>
+        </div>
+      `;
     });
   }
 
   function renderReincarnate() {
     let container = document.getElementById('reincarnate-upgrades');
-    container.innerHTML = `<div style="margin-bottom:8px;">所持転生Pt: <b>${game.reincarnatePoints}</b> Pt</div>`;
+    container.innerHTML = `<div style="margin-bottom:8px;">所持転生Pt: <b>${game.reincarnatePoints}</b> Pt (転生回数: ${game.reincarnationCount || 0}回)</div>`;
     REINCARNATE_UPGRADES.forEach(up => {
       let curLv = game.upgrades[up.id] || 0;
       container.innerHTML += `
@@ -983,18 +1481,20 @@
     let maxOffline = 3600 + (game.upgrades.offlineMaxTime || 0) * 3600;
     if (diff > maxOffline) diff = maxOffline;
     if (diff > 10) {
+      let mult = getProductionMultiplier();
       let goldGen = 0, woodGen = 0, stoneGen = 0;
       for (let pos in game.buildings) {
         let b = game.buildings[pos];
         let def = BUILDING_TYPES[b.type];
-        if (def.goldGen) goldGen += def.goldGen * b.level;
-        if (def.woodGen) woodGen += def.woodGen * b.level;
-        if (def.stoneGen) stoneGen += def.stoneGen * b.level;
+        if (def.goldGen) goldGen += def.goldGen * b.level * mult;
+        if (def.woodGen) woodGen += def.woodGen * b.level * mult;
+        if (def.stoneGen) stoneGen += def.stoneGen * b.level * mult;
       }
       game.gold += goldGen * diff;
       game.wood += woodGen * diff;
       game.stone += stoneGen * diff;
       advanceResearch(diff);
+      checkAchievements();
     }
   }
 
